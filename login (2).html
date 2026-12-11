@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef2f8;
+    --panel: #ffffff;
+    --ink: #14213d;
+    --muted: #5c6b85;
+    --line: #cfd8e6;
+    --accent: #2447d6;
+    --accent-ink: #ffffff;
+    --error: #b3261e;
+    --side: #2447d6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: var(--bg); color: var(--ink);
+    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 16px;
+  }
+  .card {
+    display: grid; grid-template-columns: 1fr 1fr; width: min(900px, 100%);
+    background: var(--panel); border-radius: 18px; overflow: hidden;
+    box-shadow: 0 20px 50px rgba(20, 33, 61, .12);
+  }
+  .side {
+    background: var(--side); color: #fff; padding: 48px 40px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .side h1 { font-size: 2.6rem; line-height: 1.05; margin: 0 0 12px; font-weight: 800; letter-spacing: -.02em; }
+  .side p { margin: 0; opacity: .85; max-width: 28ch; line-height: 1.5; }
+  .form-wrap { padding: 48px 40px; }
+  h2 { margin: 0 0 6px; font-size: 1.5rem; }
+  .sub { margin: 0 0 28px; color: var(--muted); }
+  label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 6px; }
+  .field { margin-bottom: 18px; }
+  .input-row { position: relative; }
+  input[type="email"], input[type="password"], input[type="text"] {
+    width: 100%; padding: 12px 14px; font: inherit; color: var(--ink);
+    border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
+  }
+  input:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 3px solid rgba(36, 71, 214, .35); outline-offset: 2px; border-color: var(--accent);
+  }
+  .toggle {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; padding: 6px 8px;
+  }
+  .error { color: var(--error); font-size: .85rem; margin-top: 6px; min-height: 1.1em; }
+  .field.invalid input { border-color: var(--error); }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; font-size: .9rem; }
+  .row label { display: flex; gap: 8px; align-items: center; font-weight: 400; margin: 0; }
+  a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  a:hover { text-decoration: underline; }
+  .submit {
+    width: 100%; padding: 13px; border: 0; border-radius: 10px; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 800;
+  }
+  .submit:hover { filter: brightness(1.1); }
+  .submit:disabled { opacity: .6; cursor: wait; }
+  .status { margin-top: 16px; text-align: center; font-size: .9rem; min-height: 1.2em; }
+  [hidden] { display: none !important; }
+  .back { display: block; width: 100%; margin-top: 16px; text-align: center; background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+  .back:hover { text-decoration: underline; }
+  .foot { margin-top: 24px; text-align: center; color: var(--muted); font-size: .9rem; }
+  @media (max-width: 720px) {
+    .card { grid-template-columns: 1fr; }
+    .side { padding: 28px; }
+    .side h1 { font-size: 1.9rem; }
+    .form-wrap { padding: 28px; }
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1626; --panel: #172036; --ink: #e8edf7; --muted: #9aa8c2;
+      --line: #2c3a58; --accent: #7a96ff; --accent-ink: #0f1626; --error: #ff8a80; --side: #1d2f78;
+    }
+    input[type="email"], input[type="password"], input[type="text"] { background: #0f1626; }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <section class="side">
+      <h1>Student Portal</h1>
+      <p>Sign in to see your grades, schedule and records.</p>
+    </section>
+
+    <section class="form-wrap">
+      <h2 id="title">Student Login</h2>
+      <p class="sub" id="subtitle">Enter your Student ID and password.</p>
+
+      <form id="loginForm" novalidate>
+        <div class="field" id="emailField">
+          <label for="email">Student ID</label>
+          <input type="text" id="email" autocomplete="username" placeholder="e.g. 2024-00123" required>
+          <div class="error" id="emailError"></div>
+        </div>
+
+        <div class="field" id="passField">
+          <label for="password">Password</label>
+          <div class="input-row">
+            <input type="password" id="password" autocomplete="current-password" required>
+            <button type="button" class="toggle" id="toggle" aria-label="Show password">Show</button>
+          </div>
+          <div class="error" id="passError"></div>
+        </div>
+
+        <div class="row">
+          <a href="#forgot" id="forgotLink">Forgot Password?</a>
+        </div>
+
+        <button class="submit" id="submit" type="submit">Sign In</button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </form>
+
+      <form id="forgotForm" novalidate hidden>
+        <div class="field" id="resetField">
+          <label for="resetId">Student ID</label>
+          <input type="text" id="resetId" autocomplete="username" placeholder="e.g. 2024-00123" required>
+          <div class="error" id="resetError"></div>
+        </div>
+        <button class="submit" id="resetBtn" type="submit">Send Reset Link</button>
+        <div class="status" id="resetStatus" role="status" aria-live="polite"></div>
+        <button type="button" class="back" id="backLink">Back to Sign In</button>
+      </form>
+
+    </section>
+  </main>
+
+<script>
+  const form = document.getElementById('loginForm');
+  const email = document.getElementById('email');
+  const password = document.getElementById('password');
+  const status = document.getElementById('status');
+  const submit = document.getElementById('submit');
+
+  // Show / hide password
+  const toggle = document.getElementById('toggle');
+  toggle.addEventListener('click', () => {
+    const hidden = password.type === 'password';
+    password.type = hidden ? 'text' : 'password';
+    toggle.textContent = hidden ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-label', hidden ? 'Hide password' : 'Show password');
+  });
+
+  function setError(fieldId, errorId, message) {
+    document.getElementById(fieldId).classList.toggle('invalid', !!message);
+    document.getElementById(errorId).textContent = message;
+    return !message;
+  }
+
+  function validate() {
+    const emailOk = setError('emailField', 'emailError',
+      !email.value.trim() ? 'Enter your Student ID.' : '');
+    const passOk = setError('passField', 'passError',
+      !password.value ? 'Enter your password.' :
+      password.value.length < 6 ? 'Password must be at least 6 characters.' : '');
+    return emailOk && passOk;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.textContent = '';
+    if (!validate()) return;
+
+    submit.disabled = true;
+    submit.textContent = 'Signing in…';
+
+    try {
+      // TODO: replace this demo with a real request to your backend, e.g.:
+      // const res = await fetch('/api/login', {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify({ studentId: email.value, password: password.value })
+      // });
+      // if (!res.ok) throw new Error('Wrong email or password.');
+      await new Promise(r => setTimeout(r, 800));
+
+      status.style.color = 'var(--accent)';
+      status.textContent = 'Signed in. Redirecting…';
+    } catch (err) {
+      status.style.color = 'var(--error)';
+      status.textContent = err.message || 'Could not sign in. Try again.';
+    } finally {
+      submit.disabled = false;
+      submit.textContent = 'Sign In';
+    }
+  });
+
+  // ---------- Forgot password ----------
+  const forgotForm = document.getElementById('forgotForm');
+  const resetId = document.getElementById('resetId');
+  const resetBtn = document.getElementById('resetBtn');
+  const resetStatus = document.getElementById('resetStatus');
+  const title = document.getElementById('title');
+  const subtitle = document.getElementById('subtitle');
+
+  function showView(view) {
+    const forgot = view === 'forgot';
+    form.hidden = forgot;
+    forgotForm.hidden = !forgot;
+    title.textContent = forgot ? 'Reset Password' : 'Student Login';
+    subtitle.textContent = forgot
+      ? 'Enter your Student ID and we will send a reset link to your school email.'
+      : 'Enter your Student ID and password.';
+    if (forgot) {
+      resetId.value = email.value;       // reuse what they already typed
+      resetStatus.textContent = '';
+      setError('resetField', 'resetError', '');
+      resetId.focus();
+    } else {
+      email.focus();
+    }
+  }
+
+  document.getElementById('forgotLink').addEventListener('click', (e) => { e.preventDefault(); showView('forgot'); });
+  document.getElementById('backLink').addEventListener('click', () => showView('login'));
+
+  forgotForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    resetStatus.textContent = '';
+    if (!setError('resetField', 'resetError', resetId.value.trim() ? '' : 'Enter your Student ID.')) return;
+
+    resetBtn.disabled = true;
+    resetBtn.textContent = 'Sending…';
+    try {
+      // TODO: replace this demo with a real request to your backend, e.g.:
+      // const res = await fetch('/api/forgot-password', {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify({ studentId: resetId.value })
+      // });
+      // if (!res.ok) throw new Error('Could not send the reset link.');
+      await new Promise(r => setTimeout(r, 800));
+
+      resetStatus.style.color = 'var(--accent)';
+      resetStatus.textContent = 'If that Student ID exists, a reset link has been sent to the email on file.';
+    } catch (err) {
+      resetStatus.style.color = 'var(--error)';
+      resetStatus.textContent = err.message || 'Something went wrong. Try again.';
+    } finally {
+      resetBtn.disabled = false;
+      resetBtn.textContent = 'Send Reset Link';
+    }
+  });
+</script>
+</body>
+</html>
